@@ -323,7 +323,7 @@ function perReport(){const p=per.r,g=gather(p),am=g.M.filter(x=>x.a);return{file
 function statReport(){const p=per.s,g=gather(p),m=statK==='m',l=m?g.M:g.R;return{file:`${FN} إحصاء ${m?'الأعضاء':'القاعات'} من ${fd(p.a)} إلى ${fd(p.b)}`,title:m?'إحصاء حضور أعضاء هيئة التدريس وغيابهم':'إحصاء القاعات المسائية',sub:span(p),stats:[[g.ds.length,'يوم محضّر'],[g.P,'حضور'],[g.A,'غياب',1],[pc(g.A,g.P+g.A),'نسبة الغياب',1]],
  sections:[{title:m?'أعضاء هيئة التدريس':'القاعات',cols:[['م',6],[m?'عضو هيئة التدريس':'القاعة',m?48:28,1,m],[m?'الحضور':'محاضرات أُقيمت',16],['الغياب',14],['نسبة الغياب',16]],rows:l.map((x,i)=>[i+1,x.n,x.p,x.a,pc(x.a,x.p+x.a)])}]}}
 let rep=null;
-async function open(R){rep=R;$('dlgt').textContent=R.file;$('prev').textContent='جارٍ التجهيز…';$('dlg').showModal();
+async function open(R){rep=R;$('dlgt').innerHTML=esc(R.file).replace(/\d+-\d+-\d+/g,'<bdi style="white-space:nowrap">$&</bdi>');$('prev').textContent='جارٍ التجهيز…';$('dlg').showModal();
  try{await Promise.all([400,600,700].map(w=>document.fonts.load(F(20,w),'حاضر 12')));await $('logo').decode()}catch{}
  rep.canvas=paint(layout(R,false)[0]);const b=await new Promise(r=>rep.canvas.toBlob(r,'image/png'));rep.png=b;const i=new Image;i.alt=R.title;i.src=URL.createObjectURL(b);$('prev').replaceChildren(i)}
 async function save(name,blob){
@@ -367,7 +367,7 @@ if(ALONE){const run=matchMedia('(display-mode: standalone)'),ios=/iPhone|iPad/.t
  for(const b of document.querySelectorAll('[data-send]'))b.onclick=async()=>{const url=location.origin+location.pathname;try{if(window.TahdeerApp){TahdeerApp.share(url);return}if((ios||and)&&navigator.share){await navigator.share({title:document.title,url});return}await navigator.clipboard.writeText(url);toast('نُسخ رابط الصفحة. الصقه في رسالة للموظف.')}catch(e){if(e.name!=='AbortError')toast('رابط الصفحة: '+url)}}}
 
 /* ---------- self update (standalone copy only) ---------- */
-const VER='18908ff00c';
+const VER='8867870bfb';
 async function fresh(){if(document.visibilityState!=='visible')return;
  try{const r=await fetch('version.json',{cache:'no-store'});if(!r.ok)return;const{v}=await r.json();if(!v||v===VER)return;
   const busy=document.querySelector('dialog[open]')||/INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName)||$('paste').value||Object.keys(pend).length;if(busy){setTimeout(fresh,20000);return}
