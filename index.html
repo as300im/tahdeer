@@ -88,7 +88,7 @@ dialog::backdrop{background:#0b2b1ecc}
 textarea{width:100%;min-height:130px;border:1px solid #9da4ae;border-radius:6px;padding:10px 12px}
 details{border:1px solid var(--line);border-radius:8px;padding:12px 16px;margin-bottom:18px}summary{font-weight:600;cursor:pointer;min-height:28px}
 [hidden]{display:none!important}
-#dnums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}#dnums>div{border-bottom:0}.dp{display:block;font-size:14px;font-weight:600;color:#1b8354}.tb tr.tot td{font-weight:700;background:#dcefe4}
+#dnums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}#dnums>div{border-bottom:0}.ck{display:inline-flex;align-items:center;gap:10px;min-height:44px;font-weight:600;cursor:pointer}.ck input{width:24px;height:24px;margin:0;accent-color:var(--g);cursor:pointer}.dp{display:block;font-size:14px;font-weight:600;color:#1b8354}.tb tr.tot td{font-weight:700;background:#dcefe4}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 @media(max-width:760px){
 .w{padding-inline:14px}header img{height:46px}nav button{padding:0 11px;font-size:15px}
@@ -129,14 +129,14 @@ details{border:1px solid var(--line);border-radius:8px;padding:12px 16px;margin-
 </section>
 <section id="t-reports" hidden>
  <h2>تقرير الفترة</h2><p class="hint">يجمع ملخص الأيام، والأعضاء الذين سُجّل عليهم غياب، وتفصيل كل غياب.</p>
- <div class="bar" id="rper"></div><div class="bar"><button class="b p" id="expr">تصدير صورة أو PDF</button></div>
+ <div class="bar" id="rper"></div><div class="bar"><label class="ck"><input type="checkbox" data-thu checked>تضمين يوم الخميس</label><span class="sp"></span><button class="b p" id="expr">تصدير صورة أو PDF</button></div>
  <div id="rout"></div>
  <div id="bk" hidden><h2>النسخة الاحتياطية</h2><p class="hint">التحضير والأسماء محفوظة على هذا الجهاز فقط. احفظ نسخة كل أسبوع، واستخدمها أيضًا لنقل العمل إلى جهاز آخر. الاستعادة تضيف ما في الملف إلى الموجود، وما في الملف يحل محل المسجّل للمحاضرة نفسها.</p>
  <div class="bar"><button class="b p" id="bks">حفظ نسخة احتياطية</button><button class="b" data-send>إرسال الصفحة</button><label class="b" style="display:inline-flex;align-items:center" for="bkf">استعادة نسخة</label><input type="file" id="bkf" accept=".json,application/json" style="position:absolute;opacity:0;width:1px;height:1px"></div></div>
 </section>
 <section id="t-stats" hidden>
  <h2>إحصاء الحضور والغياب</h2><p class="hint">المحاضرة المتصلة لأكثر من ساعة تُحتسب محاضرة واحدة. تدخل في الحساب الأيام المسجّلة فقط.</p>
- <div class="bar" id="sper"></div>
+ <div class="bar" id="sper"></div><div class="bar"><label class="ck"><input type="checkbox" data-thu checked>تضمين يوم الخميس</label></div>
  <div class="nums" id="snums"></div>
  <div class="bar"><button class="b" data-k="m" aria-pressed="true">الأعضاء</button><button class="b" data-k="r" aria-pressed="false">القاعات</button><button class="b" data-k="d" aria-pressed="false">الأقسام</button><span class="sp"></span><button class="b p" id="exps">تصدير صورة أو PDF</button></div>
  <div id="sout"></div>
@@ -220,7 +220,7 @@ function filtered(){const q=$('q').value.trim(),w=$('show').value;let r=rowsOf(d
  if($('sort').value==='r')r.sort(byR);
  return r.filter(x=>(!hour||(x.s<hour+60&&x.e>hour))&&(!w||x.v===w)&&(!q||(x.r+' '+x.c+' '+nameOf(x.c)+' '+dept(x.c)+' '+D.sec[x.c].join(' ')).includes(q)))}
 const chip=()=>{$('hours').innerHTML=[0,960,1020,1080,1140,1200,1260].map(h=>`<button class="b" data-h="${h}" aria-pressed="${h===hour}">${h?'الساعة '+(h/60-12):'كل الأوقات'}</button>`).join('')};
-function drawSummary(){const c=count(date);nums('dnums',[[c.t,'محاضرة في الجدول'],[c.p,'حاضر'],[c.a,'غائب','r']]);const on=reg(date),fut=date>now();$('allp').disabled=on||fut;$('regs').textContent=fut?'يوم قادم، يدخل التقارير عند حلول موعده.':on?'هذا اليوم مسجَّل في التقارير.':'الجميع حاضر ما لم تغيّره. يُسجَّل اليوم في التقارير عند تغييب عضو أو عند التصدير. وإن حضر الجميع فاضغط «تسجيل اليوم».';$('undo').disabled=!undo||undo.d!==date;
+function drawSummary(){const c=count(date);nums('dnums',[[c.t,'محاضرة في الجدول'],[c.p,'حاضر'],[c.a,'غائب','r']]);const on=reg(date),fut=date>now();$('allp').disabled=on||fut;$('regs').textContent=fut?'يوم قادم، يدخل التقارير عند حلول موعده.':!inc(date)?'يوم الخميس غير مضمَّن في التقارير والإحصاء حاليًا، ويبقى تحضيره محفوظًا.':on?'هذا اليوم مسجَّل في التقارير.':'الجميع حاضر ما لم تغيّره. يُسجَّل اليوم في التقارير عند تغييب عضو أو عند التصدير. وإن حضر الجميع فاضغط «تسجيل اليوم».';$('undo').disabled=!undo||undo.d!==date;
  const all=rowsOf(date,false),a=all.filter(x=>x.v==='a');$('depd').innerHTML=depTbl(byDep(all));
  $('absent').innerHTML=a.length?`<table class="tb abs"><thead><tr><th>م</th><th>عضو هيئة التدريس</th><th>القاعة</th><th>المادة</th><th>الوقت</th></tr></thead><tbody>${a.map((x,i)=>`<tr><td>${i+1}</td><td><b>${esc(label(x.c))}</b><span class="dp">${dept(x.c)}</span>${x.o?`<span class="sub">${esc(x.o)}</span>`:''}</td><td class="rm">${esc(x.r)}</td><td>${esc(course(x.c))}</td><td>${time(x)}</td></tr>`).join('')}</tbody></table>`:'<p class="empty">لا يوجد غياب مسجّل في هذا اليوم.</p>'}
 let stale=false,cur=[];
@@ -257,35 +257,38 @@ $('allp').onclick=register;
 $('undo').onclick=()=>{if(undo?.d===date){put('days/'+date,{m:undo.m});undo=null;drawDay(true)}};
 
 /* ---------- periods ---------- */
-const term=()=>Object.keys(days).filter(d=>reg(d)&&d<=now()).sort();
+// Thursday can be left out of every report and statistic. The choice is kept beside the names; daily records are never touched.
+const thu=()=>names._thu!=='0', inc=d=>thu()||pd(d).getDay()!==4;
+const term=()=>Object.keys(days).filter(d=>reg(d)&&d<=now()&&inc(d)).sort();
 // Working days inside the period, since the first recorded day, that nobody recorded (holidays are among them).
-const gaps=p=>{const f=term()[0],o=[];if(f)for(let d=p.a>f?p.a:f;d<=p.b&&d<now();d=add(d,1))if(pd(d).getDay()<5&&!reg(d))o.push(d);return o};
+const gaps=p=>{const f=term()[0],o=[];if(f)for(let d=p.a>f?p.a:f;d<=p.b&&d<now();d=add(d,1))if(pd(d).getDay()<5&&!reg(d)&&inc(d))o.push(d);return o};
 function range(k,ref){const d=pd(ref);
- if(k==='w'){const a=add(ref,-d.getDay());return[a,add(a,4)]}
+ if(k==='w'){const a=add(ref,-d.getDay());return[a,add(a,thu()?4:3)]}
  if(k==='m')return[iso(new Date(d.getFullYear(),d.getMonth(),1)),iso(new Date(d.getFullYear(),d.getMonth()+1,0))];
  if(k==='h'){const h=hparts(ref),a=add(ref,1-h.day);let b=add(a,28);while(hparts(add(b,1)).day!==1)b=add(b,1);return[a,b]}
  const t=term();return t.length?[t[0],t[t.length-1]]:[ref,ref]}
 const per={r:{k:'w'},s:{k:'t'}};
-function perUI(id,p){const el=$(id);[p.a,p.b]=p.k==='c'?[p.a,p.b]:range(p.k,p.ref||iso(new Date()));
+function perUI(id,p){const el=$(id);for(const c of document.querySelectorAll('[data-thu]'))c.checked=thu();[p.a,p.b]=p.k==='c'?[p.a,p.b]:range(p.k,p.ref||iso(new Date()));
  el.innerHTML=[['w','أسبوعي'],['m','شهري (ميلادي)'],['h','شهري (هجري)'],['t','كل الفصل'],['c','مدة مخصصة']].map(([k,t])=>`<button class="b" data-p="${k}" aria-pressed="${k===p.k}">${t}</button>`).join('')+(/[wmh]/.test(p.k)?`<button class="b" data-v="-1">السابق</button><button class="b" data-v="1">التالي</button>`:'')+(p.k==='c'?`<label>من <input class="f" type="date" data-e="a" value="${p.a}"></label><label>إلى <input class="f" type="date" data-e="b" value="${p.b}"></label>`:`<strong>${esc(span(p))}</strong>`)}
 const span=p=>`${hijri(p.a)} – ${hijri(p.b)} (${greg(p.a)} – ${greg(p.b)})`;
 for(const[id,k]of[['rper','r'],['sper','s']]){const p=per[k];
- $(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.p){p.k=b.dataset.p;p.ref=null}else p.ref=b.dataset.v>0?add(p.b,p.k==='w'?3:1):add(p.a,-1);draw()};
+ $(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.p){p.k=b.dataset.p;p.ref=null}else p.ref=b.dataset.v>0?p.k==='w'?add(p.a,7):add(p.b,1):add(p.a,-1);draw()};
  $(id).onchange=e=>{const f=e.target.dataset.e;if(f&&e.target.value){p[f]=e.target.value;if(p.a>p.b)f==='a'?p.b=p.a:p.a=p.b;draw()}}}
+for(const c of document.querySelectorAll('[data-thu]'))c.onchange=()=>{put('config/names',{m:{_thu:c.checked?'1':'0'}});draw()};
 function gather(p){const ds=term().filter(d=>d>=p.a&&d<=p.b),M={},R={},det=[],dd=[],mk=[];let P=0,A=0;
  for(const d of ds){const c=count(d);dd.push({d,...c});P+=c.p;A+=c.a;
   for(const x of rowsOf(d,false)){const v=x.v;mk.push(x);const n=label(x.c);const m=M[n]??={n,p:0,a:0,c:new Set},r=R[x.r]??={n:x.r,p:0,a:0};m[v]++;r[v]++;m.c.add(course(x.c))}
   for(const x of rowsOf(d,false))if(x.v==='a')det.push({d,...x})}
- for(const r in D.rooms)if(S.some(x=>x.r===r))R[r]??={n:r,p:0,a:0};
+ for(const r in D.rooms)if(S.some(x=>x.r===r&&(x.d!==4||thu())))R[r]??={n:r,p:0,a:0};
  return{ds,dd,det,P,A,D:byDep(mk),M:Object.values(M).sort((a,b)=>b.a-a.a||a.n.localeCompare(b.n,'ar')),R:Object.values(R).sort((a,b)=>rnum(a.n)-rnum(b.n))}}
 const pc=(a,t)=>t?Math.round(a/t*100)+'%':'–';
 const tbl=(h,r,c='')=>`<div class="scroll"><table class="tb ${c}"><thead><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${r.map(x=>`<tr>${x.map(y=>`<td>${y?.h??esc(y)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
-const NONE='<p class="empty">لا يوجد يوم مسجّل في هذه المدة.</p>';
-function drawReports(){perUI('rper',per.r);const g=gather(per.r),gp=gaps(per.r);$('expr').disabled=!g.ds.length;if(!g.ds.length){$('rout').innerHTML=NONE;return}
+const NONE=()=>`<p class="empty">لا يوجد يوم مسجّل في هذه المدة.${thu()?'':' يوم الخميس غير مضمَّن.'}</p>`;
+function drawReports(){perUI('rper',per.r);const g=gather(per.r),gp=gaps(per.r);$('expr').disabled=!g.ds.length;if(!g.ds.length){$('rout').innerHTML=NONE();return}
  $('rout').innerHTML='<h2>ملخص الأيام</h2>'+tbl(['اليوم','التاريخ','حاضر','غائب'],g.dd.map(x=>[dn(x.d),hijri(x.d),x.p,x.a]))+(gp.length?`<p class="hint">أيام غير مسجّلة في هذه المدة، قد تكون إجازة: ${gp.slice(0,12).map(d=>dn(d)+' '+greg(d)).join('، ')}${gp.length>12?`، وغيرها (${gp.length-12})`:''}.</p>`:'')+'<h2>تفصيل الغياب</h2>'+(g.det.length?tbl(['التاريخ','عضو هيئة التدريس','القسم','القاعة','المادة','الوقت'],g.det.map(x=>[dn(x.d)+' '+greg(x.d),label(x.c),dept(x.c),x.r,course(x.c),time(x)]),'abs'):'<p class="empty">لا يوجد غياب في هذه المدة.</p>')+'<h2>إحصاء الغياب حسب القسم</h2>'+depTbl(g.D)}
 function drawStats(){perUI('sper',per.s);const g=gather(per.s);nums('snums',[[g.ds.length,'يوم مسجّل'],[g.P,'حضور'],[g.A,'غياب','r'],[pc(g.A,g.P+g.A),'نسبة الغياب','r']]);
  for(const b of document.querySelectorAll('[data-k]'))b.setAttribute('aria-pressed',b.dataset.k===statK);
- $('exps').disabled=!g.ds.length;if(!g.ds.length){$('sout').innerHTML=NONE;return}if(statK==='d'){$('sout').innerHTML=depTbl(g.D);return}const l=statK==='m'?g.M:g.R,mx=Math.max(1,...l.map(x=>x.a));
+ $('exps').disabled=!g.ds.length;if(!g.ds.length){$('sout').innerHTML=NONE();return}if(statK==='d'){$('sout').innerHTML=depTbl(g.D);return}const l=statK==='m'?g.M:g.R,mx=Math.max(1,...l.map(x=>x.a));
  $('sout').innerHTML=tbl(statK==='m'?['عضو هيئة التدريس','الحضور','الغياب','نسبة الغياب']:['القاعة','محاضرات أُقيمت','الغياب','نسبة الغياب'],l.map(x=>[{h:`<b>${esc(x.n)}</b>`+(x.c?`<span class="sub">${esc([...x.c].join('، '))}</span>`:'')},x.p,{h:`<span class="meter"><b>${x.a}</b>${x.a?`<i style="width:${Math.round(x.a/mx*70)}px"></i>`:''}</span>`},pc(x.a,x.p+x.a)]))}
 document.querySelector('#t-stats').addEventListener('click',e=>{const k=e.target.dataset?.k;if(k){statK=k;drawStats()}});
 
@@ -384,7 +387,7 @@ if(ALONE){const run=matchMedia('(display-mode: standalone)'),ios=/iPhone|iPad/.t
  for(const b of document.querySelectorAll('[data-send]'))b.onclick=async()=>{const url=location.origin+location.pathname;try{if(window.TahdeerApp){TahdeerApp.share(url);return}if((ios||and)&&navigator.share){await navigator.share({title:document.title,url});return}await navigator.clipboard.writeText(url);toast('نُسخ رابط الصفحة. الصقه في رسالة للموظف.')}catch(e){if(e.name!=='AbortError')toast('رابط الصفحة: '+url)}}}
 
 /* ---------- self update (standalone copy only) ---------- */
-const VER='856ebdd3f5';
+const VER='a44e89dcba';
 async function fresh(){if(document.visibilityState!=='visible')return;
  try{const r=await fetch('version.json',{cache:'no-store'});if(!r.ok)return;const{v}=await r.json();if(!v||v===VER)return;
   const busy=document.querySelector('dialog[open]')||/INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName)||$('paste').value||Object.keys(pend).length;if(busy){setTimeout(fresh,20000);return}
