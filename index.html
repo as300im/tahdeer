@@ -88,6 +88,7 @@ dialog::backdrop{background:#0b2b1ecc}
 textarea{width:100%;min-height:130px;border:1px solid #9da4ae;border-radius:6px;padding:10px 12px}
 details{border:1px solid var(--line);border-radius:8px;padding:12px 16px;margin-bottom:18px}summary{font-weight:600;cursor:pointer;min-height:28px}
 [hidden]{display:none!important}
+#miss{margin:12px 14px;padding:12px 14px;border:1px solid #c7a75a;border-radius:8px;background:#fdf8ea;color:#161616}#miss ul{margin:6px 0 10px;padding-inline-start:20px}#miss .bar{margin:0}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 @media(max-width:760px){
 .w{padding-inline:14px}header img{height:46px}nav button{padding:0 11px;font-size:15px}
@@ -145,7 +146,7 @@ details{border:1px solid var(--line);border-radius:8px;padding:12px 16px;margin-
 </section>
 </main>
 <datalist id="people"></datalist>
-<dialog id="dlg"><div class="dh"><h2 id="dlgt">التقرير</h2><button class="b p" id="png">حفظ صورة</button><button class="b p" id="pdf">حفظ PDF</button><button class="b" id="csv">حفظ Excel (CSV)</button><button class="b" id="cls">إغلاق</button></div><div id="prev"></div></dialog>
+<dialog id="dlg"><div class="dh"><h2 id="dlgt">التقرير</h2><button class="b p" id="png">حفظ صورة</button><button class="b p" id="pdf">حفظ PDF</button><button class="b" id="csv">حفظ Excel (CSV)</button><button class="b" id="cls">إغلاق</button></div><div id="miss" hidden></div><div id="prev"></div></dialog>
 <dialog id="how" style="max-width:520px"><div class="dh"><h2>تثبيت التطبيق</h2><button class="b" id="howc">إغلاق</button></div><ol id="howl"></ol><p>ابدأ التحضير من أيقونة التطبيق بعد تثبيته، لأن بيانات التطبيق في الآيفون منفصلة عن بيانات Safari.</p></dialog>
 <div id="toast" role="status"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
@@ -240,7 +241,8 @@ $('prevd').onclick=()=>step(-1);$('nextd').onclick=()=>step(1);$('today').onclic
 $('hours').onclick=e=>{const b=e.target.closest('[data-h]');if(b){hour=+b.dataset.h;chip();drawDay(true)}};
 $('q').oninput=$('show').onchange=$('sort').onchange=()=>drawDay(true);
 $('split').onclick=()=>{split=!split;$('split').setAttribute('aria-pressed',split);drawDay(true)};
-$('allp').onclick=()=>{const m={};for(const x of byDay[pd(date).getDay()])if(!st(date,x.k))m[x.k]='p';const n=count(date).u;if(!n)return;undo={d:date,m:Object.fromEntries(Object.keys(m).map(k=>[k,'']))};put('days/'+date,{m});drawDay(true);toast(`سُجّل الحضور لـ ${n} محاضرة. يمكنك التراجع.`)};
+function markRest(){const m={};for(const x of byDay[pd(date).getDay()])if(!st(date,x.k))m[x.k]='p';const n=count(date).u;if(!n)return;undo={d:date,m:Object.fromEntries(Object.keys(m).map(k=>[k,'']))};put('days/'+date,{m});drawDay(true);toast(`سُجّل الحضور لـ ${n} محاضرة. يمكنك التراجع.`)}
+$('allp').onclick=markRest;
 $('undo').onclick=()=>{if(undo?.d===date){put('days/'+date,{m:undo.m});undo=null;drawDay(true)}};
 
 /* ---------- periods ---------- */
@@ -306,24 +308,28 @@ function layout(R,paged){const pages=[],CW=W-2*M;let ops,y;const lim=paged?H-70:
     const isS=i===s.st,f=F(18,isS||s.cols[i][2]?600:400),c=isS?(ab?C.red:v==='حاضر'?C.g2:C.mut):C.ink;const right=s.cols[i][3];l.forEach((t,k)=>text(t,right?x0-8:x0-w/2,y0+off+k*26,f,c,right?'right':'center'));x-=w});
    const yy=y,h=m.h;ops.push(g=>{g.strokeStyle=C.line;g.lineWidth=1;g.strokeRect(M+.5,yy+.5,CW-1,h);let q=W-M;for(let i=0;i<ws.length-1;i++){q-=ws[i];g.beginPath();g.moveTo(Math.round(q)+.5,yy);g.lineTo(Math.round(q)+.5,yy+h);g.stroke()}});y+=h});y+=34}
  if(y+150>lim)start(); if(paged)y=Math.max(y,H-70-150);
- rect(M,y,CW,2,C.g);text('اعتماد المشرف',W-M,y+40,F(20),C.mut);text('اسم المشرف: '+SUP,W-M,y+78,F(25,700),C.g);text('التوقيع: ...........................................',M,y+78,F(20),C.ink,'left');y+=120;
+ rect(M,y,CW,2,C.g);text('اعتماد المشرف',W-M,y+40,F(20),C.mut);text('اسم المشرف: '+SUP,W-M,y+78,F(25,700),C.g);y+=120;
  pages.forEach((p,i)=>{p.h=paged?H:y+10;if(paged)p.ops.push(g=>{g.font=F(16);g.fillStyle=C.mut;g.textAlign='center';g.fillText(`صفحة ${i+1} من ${pages.length}`,W/2,H-30)})});return pages}
 function paint(p,max=2){const k=Math.min(max,Math.sqrt(16e6/(W*p.h)),16000/p.h),c=document.createElement('canvas');c.width=Math.floor(W*k);c.height=Math.floor(p.h*k);const g=c.getContext('2d');g.scale(k,k);g.fillStyle='#fff';g.fillRect(0,0,W,p.h);g.direction='rtl';g.textBaseline='alphabetic';for(const o of p.ops)o(g);return c}
 const stT={p:'حاضر',a:'غائب','':'لم يُحضَّر'};
 const FN='تحضير الفترة المسائية', fd=s=>greg(s).replace(/\//g,'-').replace('م','');
 function dayReport(){const c=count(date),r=rowsOf(date,false),grp=$('sort').value!=='r';if(!grp)r.sort(byR);const ab=rowsOf(date,false).filter(x=>x.v==='a');
- return{file:`${FN} ${dn(date)} ${fd(date)}`,title:'كشف تحضير أعضاء هيئة التدريس – الفترة المسائية',sub:`${dn(date)} ${hijri(date)}، الموافق ${greg(date)}`,stats:[[c.t,'محاضرة في الجدول'],[c.p,'حاضر'],[c.a,'غائب',1],...(c.u?[[c.u,'لم تُحضَّر']]:[])],
+ return{day:1,miss:rowsOf(date,false).filter(x=>!x.v).map(x=>`القاعة ${x.r}، ${time(x)}، ${label(x.c)}`),file:`${FN} ${dn(date)} ${fd(date)}`,title:'كشف تحضير أعضاء هيئة التدريس – الفترة المسائية',sub:`${dn(date)} ${hijri(date)}، الموافق ${greg(date)}`,stats:[[c.t,'محاضرة في الجدول'],[c.p,'حاضر'],[c.a,'غائب',1],...(c.u?[[c.u,'لم تُحضَّر']]:[])],
  sections:[{title:'جدول التحضير اليومي',st:5,cols:[['م',5],['القاعة',8,1],['الوقت',14],['عضو هيئة التدريس',25,1,1],['المادة',26,0,1],['الحضور',10],['ملاحظات',14]],rows:r.flatMap((x,i)=>{const h=Math.floor(x.s/60),w=[i+1,x.r,time(x),label(x.c),course(x.c),stT[x.v],x.o];return grp&&(!i||Math.floor(r[i-1].s/60)!==h)?[{g:PH(x.s)+' ('+LN(r.filter(y=>Math.floor(y.s/60)===h).length)+')'},w]:[w]})},
  {title:'أعضاء هيئة التدريس الغائبون',red:1,empty:'لا يوجد غياب مسجّل في هذا اليوم.',cols:[['م',5],['عضو هيئة التدريس',29,1,1],['القاعة',8,1],['المادة',30,0,1],['الوقت',14],['ملاحظات',14]],rows:ab.map((x,i)=>[i+1,label(x.c),x.r,course(x.c),time(x),x.o])}]}}
 const PN={w:'الأسبوعي',m:'الشهري',h:'الشهري',t:'الفصلي',c:'للمدة المحددة'};
-function perReport(){const p=per.r,g=gather(p),am=g.M.filter(x=>x.a);return{file:`${FN} التقرير ${PN[p.k]} من ${fd(p.a)} إلى ${fd(p.b)}`,title:`التقرير ${PN[p.k]} لتحضير الفترة المسائية`,sub:span(p),stats:[[g.ds.length,'يوم محضّر'],[g.P,'حضور'],[g.A,'غياب',1],[pc(g.A,g.P+g.A),'نسبة الغياب',1]],
+function perReport(){const p=per.r,g=gather(p),am=g.M.filter(x=>x.a);return{miss:g.dd.filter(x=>x.u).map(x=>`${dn(x.d)} ${greg(x.d)}: ${LN(x.u)}`),file:`${FN} التقرير ${PN[p.k]} من ${fd(p.a)} إلى ${fd(p.b)}`,title:`التقرير ${PN[p.k]} لتحضير الفترة المسائية`,sub:span(p),stats:[[g.ds.length,'يوم محضّر'],[g.P,'حضور'],[g.A,'غياب',1],[pc(g.A,g.P+g.A),'نسبة الغياب',1]],
  sections:[{title:'ملخص الأيام',cols:[['اليوم',14,1],['التاريخ الهجري',24],['التاريخ الميلادي',18],['حاضر',12],['غائب',12],['لم تُحضَّر',12]],rows:g.dd.map(x=>[dn(x.d),hijri(x.d),greg(x.d),x.p,x.a,x.u])},
  {title:'الأعضاء الذين سُجّل عليهم غياب',empty:'لا يوجد غياب في هذه المدة.',cols:[['م',6],['عضو هيئة التدريس',48,1,1],['الحضور',14],['الغياب',14],['نسبة الغياب',16]],rows:am.map((x,i)=>[i+1,x.n,x.p,x.a,pc(x.a,x.p+x.a)])},
  {title:'تفصيل الغياب',red:1,empty:'لا يوجد غياب في هذه المدة.',cols:[['م',5],['اليوم والتاريخ',18],['عضو هيئة التدريس',26,1,1],['القاعة',8,1],['المادة',25,0,1],['الوقت',14]],rows:g.det.map((x,i)=>[i+1,dn(x.d)+' '+greg(x.d),label(x.c),x.r,course(x.c),time(x)])}]}}
 function statReport(){const p=per.s,g=gather(p),m=statK==='m',l=m?g.M:g.R;return{file:`${FN} إحصاء ${m?'الأعضاء':'القاعات'} من ${fd(p.a)} إلى ${fd(p.b)}`,title:m?'إحصاء حضور أعضاء هيئة التدريس وغيابهم':'إحصاء القاعات المسائية',sub:span(p),stats:[[g.ds.length,'يوم محضّر'],[g.P,'حضور'],[g.A,'غياب',1],[pc(g.A,g.P+g.A),'نسبة الغياب',1]],
  sections:[{title:m?'أعضاء هيئة التدريس':'القاعات',cols:[['م',6],[m?'عضو هيئة التدريس':'القاعة',m?48:28,1,m],[m?'الحضور':'محاضرات أُقيمت',16],['الغياب',14],['نسبة الغياب',16]],rows:l.map((x,i)=>[i+1,x.n,x.p,x.a,pc(x.a,x.p+x.a)])}]}}
 let rep=null;
-async function open(R){rep=R;$('dlgt').innerHTML=esc(R.file).replace(/\d+-\d+-\d+/g,'<bdi style="white-space:nowrap">$&</bdi>');$('prev').textContent='جارٍ التجهيز…';$('dlg').showModal();
+// Says before saving which lectures nobody marked, so the count in the report is never a surprise.
+function drawMiss(R){const l=R.miss||[];$('miss').hidden=!l.length;if(!l.length)return;
+ $('miss').innerHTML=`<b>${R.day?'لم تُحضَّر بعد: '+LN(l.length):'أيام فيها محاضرات لم تُحضَّر'}</b><ul>${l.slice(0,6).map(x=>`<li>${esc(x)}</li>`).join('')}${l.length>6?`<li>وغيرها (${l.length-6})</li>`:''}</ul>`+(R.day?'<div class="bar"><button class="b p" id="mshow">عرضها في الجدول</button><button class="b" id="mall">تسجيلها حاضر</button></div>':'');
+ if(R.day){$('mshow').onclick=()=>{$('dlg').close();hour=0;$('q').value='';$('show').value='u';chip();drawDay(true);$('day').scrollIntoView({block:'start'})};$('mall').onclick=()=>{markRest();open(dayReport())}}}
+async function open(R){rep=R;$('dlgt').innerHTML=esc(R.file).replace(/\d+-\d+-\d+/g,'<bdi style="white-space:nowrap">$&</bdi>');$('prev').textContent='جارٍ التجهيز…';drawMiss(R);if(!$('dlg').open)$('dlg').showModal();
  try{await Promise.all([400,600,700].map(w=>document.fonts.load(F(20,w),'حاضر 12')));await $('logo').decode()}catch{}
  rep.canvas=paint(layout(R,false)[0]);const b=await new Promise(r=>rep.canvas.toBlob(r,'image/png'));rep.png=b;const i=new Image;i.alt=R.title;i.src=URL.createObjectURL(b);$('prev').replaceChildren(i)}
 async function save(name,blob){
@@ -367,7 +373,7 @@ if(ALONE){const run=matchMedia('(display-mode: standalone)'),ios=/iPhone|iPad/.t
  for(const b of document.querySelectorAll('[data-send]'))b.onclick=async()=>{const url=location.origin+location.pathname;try{if(window.TahdeerApp){TahdeerApp.share(url);return}if((ios||and)&&navigator.share){await navigator.share({title:document.title,url});return}await navigator.clipboard.writeText(url);toast('نُسخ رابط الصفحة. الصقه في رسالة للموظف.')}catch(e){if(e.name!=='AbortError')toast('رابط الصفحة: '+url)}}}
 
 /* ---------- self update (standalone copy only) ---------- */
-const VER='8867870bfb';
+const VER='d5079b1f3c';
 async function fresh(){if(document.visibilityState!=='visible')return;
  try{const r=await fetch('version.json',{cache:'no-store'});if(!r.ok)return;const{v}=await r.json();if(!v||v===VER)return;
   const busy=document.querySelector('dialog[open]')||/INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName)||$('paste').value||Object.keys(pend).length;if(busy){setTimeout(fresh,20000);return}
